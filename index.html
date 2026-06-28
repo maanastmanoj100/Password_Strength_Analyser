@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Strength Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div class="logo">
+          <div class="shield-wrap">
+            <svg class="logo-svg" viewBox="0 0 64 64" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="logoGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#22d06c"/>
+                  <stop offset="100%" stop-color="#06b6d4"/>
+                </linearGradient>
+              </defs>
+              <path d="M32 4 C34 4 56 10 56 10 L56 34 C56 50 44 58 32 64 C20 58 8 50 8 34 L8 10 C8 10 30 4 32 4 Z"
+                    stroke="url(#logoGrad)" stroke-width="2.5" stroke-linejoin="round" opacity="0.85"/>
+              <rect x="19" y="32" width="26" height="22" rx="4" fill="url(#logoGrad)"/>
+              <path d="M24 32 V24 C24 17 40 17 40 24 V32" stroke="url(#logoGrad)" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <circle cx="32" cy="40" r="3" fill="#0b0f1a"/>
+              <rect x="30" y="43" width="4" height="6" rx="1" fill="#0b0f1a"/>
+            </svg>
+          </div>
+        </div>
+        <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme">&#9728;&#65039;</button>
+      </div>
+      <h1>Password Strength Analyzer</h1>
+      <p class="subtitle">
+        Your password is analyzed entirely in your browser. It is <strong>never</strong> stored,
+        sent, or shared anywhere &mdash; your privacy is guaranteed.
+      </p>
+    </header>
+
+    <main>
+      <div class="input-group">
+        <div class="password-wrapper">
+          <svg class="icon icon-lock" viewBox="0 0 16 16" fill="none"><rect x="3" y="7" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M5 7V5a3 3 0 1 1 6 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <input type="password" id="passwordInput" placeholder="Enter your password" autocomplete="off">
+          <button id="toggleBtn" class="toggle-btn" aria-label="Show password">Show</button>
+        </div>
+        <div class="meter-wrap">
+          <div class="live-bar-track">
+            <div id="liveBar" class="live-bar-fill" style="width:0%;"></div>
+          </div>
+          <div class="meter-meta">
+            <span class="meter-left"><svg class="icon icon-chart" viewBox="0 0 16 16" fill="none"><rect x="2" y="10" width="3" height="4" rx="0.5" fill="currentColor" opacity="0.5"/><rect x="6.5" y="6" width="3" height="8" rx="0.5" fill="currentColor" opacity="0.7"/><rect x="11" y="2" width="3" height="12" rx="0.5" fill="currentColor"/></svg><span id="meterPercent" class="meter-percent">—</span></span>
+            <span id="meterLabel" class="meter-label">Enter a password</span>
+          </div>
+        </div>
+        <div class="checklist" id="checklist">
+          <div class="checklist-heading"><svg class="icon icon-shield" viewBox="0 0 16 16" fill="none"><path d="M8 1.5L2.5 4v4a6.5 6.5 0 0 0 5.14 6.32L8 14.5l.36-.18A6.5 6.5 0 0 0 13.5 8V4L8 1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M6 8.5l1.5 1.5L10 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Requirements</div>
+          <div class="checklist-item" data-check="length"><span class="checklist-icon"></span> At least 12 characters</div>
+          <div class="checklist-item" data-check="upper"><span class="checklist-icon"></span> Contains uppercase</div>
+          <div class="checklist-item" data-check="lower"><span class="checklist-icon"></span> Contains lowercase</div>
+          <div class="checklist-item" data-check="number"><span class="checklist-icon"></span> Contains numbers</div>
+          <div class="checklist-item" data-check="special"><span class="checklist-icon"></span> Contains special characters</div>
+          <div class="checklist-item" data-check="common"><span class="checklist-icon"></span> Not commonly used</div>
+        </div>
+        <button id="analyzeBtn" class="analyze-btn"><svg class="icon icon-zap" viewBox="0 0 16 16" fill="none"><path d="M7.5 1.5l-5 7h4l-1 6 6-8h-4l1-5h-1z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg> Analyze Password</button>
+      </div>
+
+      <div id="results" class="results-placeholder">
+        <p class="placeholder-text">Analysis results will appear here</p>
+      </div>
+
+      <div class="generator">
+        <div class="generator-title"><svg class="icon icon-zap-cyan" viewBox="0 0 16 16" fill="none"><path d="M7.5 1.5l-5 7h4l-1 6 6-8h-4l1-5h-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg> Generate Secure Password</div>
+        <div class="generator-row">
+          <select id="lengthSelect" class="gen-select">
+            <option value="12">12 characters</option>
+            <option value="16" selected>16 characters</option>
+            <option value="20">20 characters</option>
+            <option value="24">24 characters</option>
+          </select>
+          <button id="generateBtn" class="gen-btn">Generate</button>
+        </div>
+        <div class="gen-output" id="genOutput" hidden>
+          <input type="text" id="genPassword" class="gen-password" readonly>
+          <button id="copyBtn" class="copy-btn">Copy</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="tips-card">
+      <div class="tips-label"><svg class="icon icon-bulb" viewBox="0 0 16 16" fill="none"><path d="M8 1.5a4.5 4.5 0 0 0-2.5 8.16c.72.54 1.1 1.16 1.1 1.84h2.8c0-.68.38-1.3 1.1-1.84A4.5 4.5 0 0 0 8 1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.5 12.5h3M7 14.5h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> Security Tip</div>
+      <div id="tipText" class="tip-text">Use a password manager</div>
+    </div>
+
+    <div class="about-panel" id="aboutPanel">
+      <button class="about-toggle" id="aboutToggle" aria-expanded="false">
+        <span class="about-toggle-inner">
+          <svg class="icon icon-info" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.5v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="4.5" r="0.75" fill="currentColor"/></svg>
+          About This Tool
+        </span>
+        <svg class="about-chevron" viewBox="0 0 12 12" fill="none"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="about-content" id="aboutContent">
+        <div class="about-section">
+          <div class="about-section-title">How password strength is calculated</div>
+          <p>A password's strength is scored from <strong>0 to 100</strong> based on three factors:</p>
+          <ul>
+            <li><strong>Length (up to 40 pts)</strong> &mdash; Longer passwords receive a higher base score.</li>
+            <li><strong>Character variety (up to 40 pts)</strong> &mdash; Using uppercase, lowercase, digits, and special characters adds points.</li>
+            <li><strong>Mix bonus (up to 20 pts)</strong> &mdash; Combining three or more character types earns an additional boost.</li>
+          </ul>
+          <p>The final score maps to a rating: Very Weak (0&ndash;19), Weak (20&ndash;39), Medium (40&ndash;59), Strong (60&ndash;79), or Very Strong (80&ndash;100).</p>
+        </div>
+        <div class="about-section">
+          <div class="about-section-title">What entropy means in simple terms</div>
+          <p><strong>Entropy</strong> measures how unpredictable a password is, expressed in <em>bits</em>. Each bit doubles the number of guesses an attacker must try. A password with 40 bits of entropy is twice as hard to crack as one with 39 bits.</p>
+          <p>Our tool calculates entropy as <code>length &times; log&#8322;(pool size)</code>, where the pool size depends on which character types you use (26 for lowercase, +26 for uppercase, +10 for digits, +33 for special characters). Higher entropy means more security.</p>
+        </div>
+        <div class="about-section">
+          <div class="about-section-title">Why longer passwords are more secure</div>
+          <p>Every additional character <strong>exponentially increases</strong> the number of possible combinations. A 6-character password has roughly 56 billion possibilities, while a 12-character password has over 1 septillion &mdash; making it billions of times harder to brute-force.</p>
+          <p>This is why length is the single most important factor in password strength. A long, memorable passphrase is far more secure than a short, complex jumble of characters.</p>
+        </div>
+        <div class="about-section">
+          <div class="about-section-title">Why analysis is done locally for privacy</div>
+          <p>Your password <strong>never leaves your device</strong>. All analysis runs right here in the browser using JavaScript. No data is sent over the network, stored on a server, or logged anywhere. You can disconnect from the internet entirely and the tool still works.</p>
+          <p>This design ensures that even if you are testing a password you use elsewhere, there is no risk of it being intercepted or leaked.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      This tool provides an educational estimate of password strength based on common security practices. It does not guarantee resistance against all attack methods. All password analysis is performed locally in the browser and is never transmitted or stored on any server.
+    </div>
+
+    <footer>
+      <div class="footer-brand">Password Strength Analyzer <span class="footer-version">v1.0</span></div>
+      <div class="footer-tagline">Built for cybersecurity education</div>
+      <div class="footer-developer">Developer &middot; Maanas T Manoj</div>
+    </footer>
+  </div>
+
+  <div class="bg-ornament"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
